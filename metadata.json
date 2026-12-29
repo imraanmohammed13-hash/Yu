@@ -1,0 +1,6 @@
+{
+  "name": "Interceptor",
+  "description": "Multimodal AI workspace created by Imraan featuring text chat, photo analysis, video breakdown, and a Tamil voice assistant.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
