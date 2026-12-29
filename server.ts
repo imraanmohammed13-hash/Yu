@@ -108,6 +108,18 @@ const upload = multer({
 const app = express();
 app.use(express.json({ limit: '25mb' }));
 
+// Allow mobile APK (Capacitor WebView) origins to call /api/* routes
+app.use('/api', (req: Request, res: Response, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(204);
+    return;
+  }
+  next();
+});
+
 // Health check
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ status: 'ok', app: 'Interceptor' });

@@ -1,0 +1,11 @@
+{
+  "appId": "com.imraan.interceptor",
+  "appName": "Interceptor",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

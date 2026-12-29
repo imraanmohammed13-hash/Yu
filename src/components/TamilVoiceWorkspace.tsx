@@ -10,6 +10,7 @@ import {
   Info,
   Sparkles,
 } from 'lucide-react';
+import { apiUrl } from '../lib/api';
 import type {
   AppMode,
   TtsVoiceName,
@@ -144,7 +145,7 @@ export function TamilVoiceWorkspace({
     setError(null);
     setPlayingId(msg.id);
     try {
-      const res = await fetch('/api/voice/speak', {
+      const res = await fetch(apiUrl('/api/voice/speak'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: msg.transcript, voice: settings.voice }),
@@ -187,7 +188,7 @@ export function TamilVoiceWorkspace({
         text: m.transcript,
       }));
 
-      const res = await fetch('/api/voice/tamil', {
+      const res = await fetch(apiUrl('/api/voice/tamil'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Upload, Film, Send, Trash2, Loader2 } from 'lucide-react';
 import { MarkdownText } from './MarkdownText';
+import { apiUrl } from '../lib/api';
 import type { VideoSession } from '../types';
 
 interface VideosWorkspaceProps {
@@ -97,7 +98,7 @@ export function VideosWorkspace({ session, onSetSession }: VideosWorkspaceProps)
       formData.append('video', videoFile);
       formData.append('prompt', text);
 
-      const res = await fetch('/api/videos/analyze', {
+      const res = await fetch(apiUrl('/api/videos/analyze'), {
         method: 'POST',
         body: formData,
       });

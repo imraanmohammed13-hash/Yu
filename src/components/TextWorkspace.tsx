@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Send, Copy, Check, Square, Trash2, ArrowUpRight } from 'lucide-react';
 import { MarkdownText } from './MarkdownText';
 import { InterceptorMark } from './InterceptorMark';
+import { apiUrl } from '../lib/api';
 import type { ChatSession, TextMessage } from '../types';
 
 interface TextWorkspaceProps {
@@ -76,7 +77,7 @@ export function TextWorkspace({
     abortRef.current = controller;
 
     try {
-      const response = await fetch('/api/chat', {
+      const response = await fetch(apiUrl('/api/chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

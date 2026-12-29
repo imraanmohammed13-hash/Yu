@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { X, Volume2, Loader2, Mic } from 'lucide-react';
 import { InterceptorMark } from './InterceptorMark';
+import { apiUrl } from '../lib/api';
 import type { TtsVoiceName } from '../types';
 
 interface CreatorsModalProps {
@@ -38,7 +39,7 @@ export function CreatorsModal({
     setError(null);
     setSpeaking(true);
     try {
-      const res = await fetch('/api/voice/speak', {
+      const res = await fetch(apiUrl('/api/voice/speak'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: TRIBUTE_TAMIL, voice }),

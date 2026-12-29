@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Upload, Image as ImageIcon, Send, Trash2, Loader2 } from 'lucide-react';
 import { MarkdownText } from './MarkdownText';
+import { apiUrl } from '../lib/api';
 import type { PhotoSession } from '../types';
 
 interface PhotosWorkspaceProps {
@@ -64,7 +65,7 @@ export function PhotosWorkspace({ session, onSetSession }: PhotosWorkspaceProps)
     setIsLoading(true);
 
     try {
-      const res = await fetch('/api/photos/analyze', {
+      const res = await fetch(apiUrl('/api/photos/analyze'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,0 +1,121 @@
+name: Build Interceptor Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install web dependencies
+        run: npm install
+
+      - name: Build web app
+        env:
+          # Set repository variable APP_API_URL in GitHub Settings -> Secrets and variables -> Actions -> Variables
+          # to your published Interceptor server URL so Text, Photos, Videos, and Tamil Voice work inside the APK.
+          VITE_API_BASE_URL: ${{ vars.APP_API_URL || '' }}
+        run: npm run build
+
+      - name: Install Capacitor packages
+        run: npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+
+      - name: Add and sync Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Add Android microphone & internet permissions
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          node -e '
+            const fs = require("fs");
+            const file = process.argv[1];
+            let xml = fs.readFileSync(file, "utf8");
+            const perms = [
+              "android.permission.INTERNET",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.ACCESS_NETWORK_STATE"
+            ];
+            for (const p of perms) {
+              if (!xml.includes(p)) {
+                xml = xml.replace(
+                  /<manifest([^>]*)>/,
+                  `<manifest$1>\n    <uses-permission android:name="${p}" />`
+                );
+              }
+            }
+            fs.writeFileSync(file, xml);
+          ' "$MANIFEST"
+
+      - name: Generate Android launcher icons from Interceptor PNG
+        run: |
+          if [ -f "public/pwa-512x512.png" ]; then
+            python3 -m pip install --quiet pillow || true
+            python3 -c '
+          import os
+          try:
+              from PIL import Image
+          except ImportError:
+              print("Pillow unavailable, keeping default Capacitor icons.")
+              raise SystemExit(0)
+
+          src = Image.open("public/pwa-512x512.png").convert("RGBA")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          res_root = "android/app/src/main/res"
+          for folder, px in sizes.items():
+              out_dir = os.path.join(res_root, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((px, px), Image.LANCZOS)
+              resized.save(os.path.join(out_dir, "ic_launcher.png"))
+              resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
+              resized.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+          print("Updated Android launcher icons.")
+          '
+          fi
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Interceptor APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Interceptor-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
